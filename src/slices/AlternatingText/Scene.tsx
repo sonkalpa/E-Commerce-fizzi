@@ -17,12 +17,17 @@ type Props = {};
 export default function Scene({}: Props) {
   const canRef = useRef<Group>(null);
   const isDesktop = useMediaQuery("(min-width: 768px)", true);
+  const prefersReducedMotion = useMediaQuery(
+    "(prefers-reduced-motion: reduce)",
+    false,
+  );
 
   const bgColors = ["#FFA6B5", "#E9CFF6", "#CBEF9A"];
 
   useGSAP(
     () => {
       if (!canRef.current) return;
+      if (prefersReducedMotion) return;
 
       const sections = gsap.utils.toArray(".alternating-section");
 
@@ -64,7 +69,7 @@ export default function Scene({}: Props) {
           });
       });
     },
-    { dependencies: [isDesktop] },
+    { dependencies: [isDesktop, prefersReducedMotion] },
   );
 
   return (

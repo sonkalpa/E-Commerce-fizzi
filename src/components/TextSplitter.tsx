@@ -29,6 +29,7 @@ export function TextSplitter({
             <span
               key={charIndex}
               className={`split-char inline-block split-char--${wordIndex}-${charIndex}`}
+              aria-hidden="true"
             >
               {char}
             </span>

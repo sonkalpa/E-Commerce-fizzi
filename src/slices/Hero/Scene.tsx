@@ -9,6 +9,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 import FloatingCan from "@/components/FloatingCan";
 import { useStore } from "@/hooks/useStore";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
@@ -29,21 +30,27 @@ export default function Scene({}: Props) {
   const groupRef = useRef<Group>(null);
 
   const FLOAT_SPEED = 1.5;
+  const prefersReducedMotion = useMediaQuery(
+    "(prefers-reduced-motion: reduce)",
+    false,
+  );
 
-  useGSAP(() => {
-    if (
-      !can1Ref.current ||
-      !can2Ref.current ||
-      !can3Ref.current ||
-      !can4Ref.current ||
-      !can5Ref.current ||
-      !can1GroupRef.current ||
-      !can2GroupRef.current ||
-      !groupRef.current
-    )
-      return;
+  useGSAP(
+    () => {
+      if (
+        !can1Ref.current ||
+        !can2Ref.current ||
+        !can3Ref.current ||
+        !can4Ref.current ||
+        !can5Ref.current ||
+        !can1GroupRef.current ||
+        !can2GroupRef.current ||
+        !groupRef.current
+      )
+        return;
+      if (prefersReducedMotion) return;
 
-    isReady();
+      isReady();
 
     // Set can starting location
     gsap.set(can1Ref.current.position, { x: -1.5 });
@@ -57,13 +64,14 @@ export default function Scene({}: Props) {
     gsap.set(can5Ref.current.position, { y: -5 });
 
     const introTl = gsap.timeline({
+      paused: prefersReducedMotion,
       defaults: {
         duration: 3,
         ease: "back.out(1.4)",
       },
     });
 
-    if (window.scrollY < 20) {
+    if (window.scrollY < 20 && !prefersReducedMotion) {
       introTl
         .from(can1GroupRef.current.position, { y: -5, x: 1 }, 0)
         .from(can1GroupRef.current.rotation, { z: 3 }, 0)
@@ -71,7 +79,12 @@ export default function Scene({}: Props) {
         .from(can2GroupRef.current.rotation, { z: 3 }, 0);
     }
 
+    if (prefersReducedMotion) {
+      introTl.progress(1).pause();
+    }
+
     const scrollTl = gsap.timeline({
+      paused: prefersReducedMotion,
       defaults: {
         duration: 2,
       },
@@ -111,7 +124,13 @@ export default function Scene({}: Props) {
         { x: 1, duration: 3, ease: "sine.inOut" },
         1.3,
       );
-  });
+
+    if (prefersReducedMotion) {
+      scrollTl.progress(1).pause();
+    }
+  },
+  { dependencies: [prefersReducedMotion] },
+);
 
   return (
     <group ref={groupRef}>

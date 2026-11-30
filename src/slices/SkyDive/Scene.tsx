@@ -36,6 +36,11 @@ export default function Scene({ sentence, flavor }: SkyDiveProps) {
     y: getYPosition(-1 * distance),
   });
 
+  const prefersReducedMotion = useMediaQuery(
+    "(prefers-reduced-motion: reduce)",
+    false,
+  );
+
   useGSAP(() => {
     if (
       !cloudsRef.current ||
@@ -45,6 +50,7 @@ export default function Scene({ sentence, flavor }: SkyDiveProps) {
       !cloud2Ref.current
     )
       return;
+    if (prefersReducedMotion) return;
 
     // Set initial positions
     gsap.set(cloudsRef.current.position, { z: 10 });
@@ -130,7 +136,7 @@ export default function Scene({ sentence, flavor }: SkyDiveProps) {
         ease: "back.in(1.7)",
       })
       .to(cloudsRef.current.position, { z: 7, duration: 0.5 });
-  });
+  }, { dependencies: [prefersReducedMotion] });
 
   return (
     <group ref={groupRef}>

@@ -154,8 +154,9 @@ function ArrowButton({
 }: ArrowButtonProps) {
   return (
     <button
+      type="button"
       onClick={onClick}
-      className="size-12 rounded-full border-2 border-white bg-white/10 p-3 opacity-85 ring-white focus:outline-none focus-visible:opacity-100 focus-visible:ring-4 md:size-16 lg:size-20"
+      className="size-12 rounded-full border-2 border-white bg-white/10 p-3 opacity-85 ring-white transition-[opacity,background-color,transform] duration-200 ease-out hover:bg-white/20 hover:opacity-100 active:scale-95 focus:outline-none focus-visible:opacity-100 focus-visible:ring-4 motion-reduce:transition-none motion-reduce:active:scale-100 md:size-16 lg:size-20"
     >
       <ArrowIcon className={clsx(direction === "right" && "-scale-x-100")} />
       <span className="sr-only">{label}</span>

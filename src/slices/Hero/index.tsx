@@ -29,12 +29,18 @@ export type HeroProps = SliceComponentProps<Content.HeroSlice>;
 const Hero = ({ slice }: HeroProps): JSX.Element => {
   const ready = useStore((state) => state.ready);
   const isDesktop = useMediaQuery("(min-width: 768px)", true);
+  const prefersReducedMotion = useMediaQuery(
+    "(prefers-reduced-motion: reduce)",
+    false,
+  );
 
   useGSAP(
     () => {
       if (!ready && isDesktop) return;
 
-      const introTl = gsap.timeline();
+      const introTl = gsap.timeline({
+        paused: prefersReducedMotion,
+      });
 
       introTl
         .set(".hero", { opacity: 1 })
@@ -63,7 +69,12 @@ const Hero = ({ slice }: HeroProps): JSX.Element => {
           duration: 0.6,
         });
 
+      if (prefersReducedMotion) {
+        introTl.progress(1).pause();
+      }
+
       const scrollTl = gsap.timeline({
+        paused: prefersReducedMotion,
         scrollTrigger: {
           trigger: ".hero",
           start: "top top",
@@ -97,15 +108,19 @@ const Hero = ({ slice }: HeroProps): JSX.Element => {
           y: 20,
           opacity: 0,
         });
+
+      if (prefersReducedMotion) {
+        scrollTl.progress(1).pause();
+      }
     },
-    { dependencies: [ready, isDesktop] },
+    { dependencies: [ready, isDesktop, prefersReducedMotion] },
   );
 
   return (
     <Bounded
       data-slice-type={slice.slice_type}
       data-slice-variation={slice.variation}
-      className="hero opacity-0"
+      className="hero"
     >
       {isDesktop && (
         <View className="hero-scene pointer-events-none sticky top-0 z-50 -mt-[100vh] hidden h-screen w-screen md:block">
@@ -132,6 +147,11 @@ const Hero = ({ slice }: HeroProps): JSX.Element => {
             </div>
             <Button
               buttonText={slice.primary.button_text}
+              href={
+                slice.primary.button_link?.link_type === "Web"
+                  ? (slice.primary.button_link as { url: string }).url
+                  : undefined
+              }
               className="hero-button mt-12"
             />
           </div>

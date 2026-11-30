@@ -3,11 +3,19 @@
 import { SVGProps } from "react";
 import { gsap } from "gsap";
 import { useGSAP } from "@gsap/react";
+import { useMediaQuery } from "@/hooks/useMediaQuery";
 
 gsap.registerPlugin(useGSAP);
 
 export function WavyCircles(props: SVGProps<SVGSVGElement>) {
+  const prefersReducedMotion = useMediaQuery(
+    "(prefers-reduced-motion: reduce)",
+    false,
+  );
+
   useGSAP(() => {
+    if (prefersReducedMotion) return;
+
     gsap.to(".wavy-circles-inner", {
       transformOrigin: "center",
       rotate: "360",
